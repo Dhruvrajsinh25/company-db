@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Company Manager</title>
+</head>
+<body>
+  <h1>Company Manager</h1>
+
+  <h2>Add Company</h2>
+  <input type="text" id="name" placeholder="Name">
+  <input type="date" id="founded">
+  <input type="text" id="location" placeholder="Location">
+  <button onclick="addCompany()">Add</button>
+
+  <h2>Company List</h2>
+  <ul id="companyList"></ul>
+
+  <script>
+    const API_URL = "http://localhost:5000/companies";
+
+    // Fetch and display companies
+    async function fetchCompanies() {
+      const res = await fetch(API_URL);
+      const companies = await res.json();
+
+      const list = document.getElementById("companyList");
+      list.innerHTML = "";
+
+      companies.forEach(c => {
+        const li = document.createElement("li");
+        li.textContent = `${c.name} (${c.location}) - Founded: ${new Date(c.founded).toLocaleDateString()}`;
+
+        const btn = document.createElement("button");
+        btn.textContent = "Remove";
+        btn.onclick = () => removeCompany(c._id);
+
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+
+    // Add company
+    async function addCompany() {
+      const name = document.getElementById("name").value;
+      const founded = document.getElementById("founded").value;
+      const location = document.getElementById("location").value;
+
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, founded, location })
+      });
+
+      if (res.ok) {
+        alert("Company added!");
+        fetchCompanies();
+      } else {
+        alert("Failed to add company");
+      }
+    }
+
+    // Remove company
+    async function removeCompany(id) {
+      const res = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+
+      if (res.ok) {
+        alert("Company removed!");
+        fetchCompanies();
+      } else {
+        alert("Failed to remove company");
+      }
+    }
+
+    // Load companies on page load
+    fetchCompanies();
+  </script>
+</body>
+</html>
